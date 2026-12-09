@@ -117,7 +117,7 @@ export function captureUserTargets() {
  */
 async function renderSpellCardContent(roll, cardData) {
   const successes = roll.successCount;
-  const banes = roll.attributeTrauma;
+  const banes = roll.pushed ? roll.attributeTrauma : 0;
   const qualityEntry = successes > 0
     ? EGREGORA_CONFIG.magicSuccessQuality.find(q => successes >= q.min && successes <= q.max)
     : null;
@@ -279,8 +279,8 @@ export async function executeEgregoraRoll(actor, {
 
 /**
  * Força (Push) uma rolagem no chat segundo as regras de Egrégora:
- * - Cada 1 em dado base causa 1 de dano em Saúde Física (FOR/AGI) ou Poder Mental (INT/EMP)
- * - Cada ponto perdido concede +1 Força de Vontade (até 10)
+ * - Falhas críticas só ocorrem ao forçar a rolagem: 1 ou mais resultados 1 em dados base
+ *   causam sempre 1 de dano em Saúde (FOR/AGI) ou Sanidade (INT/EMP) e concedem +1 Força de Vontade (até 10)
  * - Se Pontos de Perdição estiverem ativados, incrementa +1 para o Narrador
  */
 export async function pushEgregoraRoll(event) {
@@ -309,20 +309,22 @@ export async function pushEgregoraRoll(event) {
   const pushSummary = [];
 
   if (actor && trauma > 0) {
+    const criticalDamage = 1;
+    const willpowerGain = 1;
     const isPhysical = EGREGORA_CONFIG.physicalAttributes.includes(attribute);
     const updates = {};
     if (isPhysical && actor.system.health) {
-      updates["system.health.value"] = Math.max(0, actor.system.health.value - trauma);
-      pushSummary.push(`${game.i18n.localize("EGREGORA.HealthShort")}: −${trauma}`);
+      updates["system.health.value"] = Math.max(0, actor.system.health.value - criticalDamage);
+      pushSummary.push(`${game.i18n.localize("EGREGORA.HealthShort")}: −${criticalDamage}`);
     } else if (!isPhysical && actor.system.mental) {
-      updates["system.mental.value"] = Math.max(0, actor.system.mental.value - trauma);
-      pushSummary.push(`${game.i18n.localize("EGREGORA.MentalShort")}: −${trauma}`);
+      updates["system.mental.value"] = Math.max(0, actor.system.mental.value - criticalDamage);
+      pushSummary.push(`${game.i18n.localize("EGREGORA.MentalShort")}: −${criticalDamage}`);
     }
 
     if (actor.system.willpower !== undefined) {
-      const nextWp = Math.min(actor.system.willpower.max || 10, (actor.system.willpower.value || 0) + trauma);
+      const nextWp = Math.min(actor.system.willpower.max || 10, (actor.system.willpower.value || 0) + willpowerGain);
       updates["system.willpower.value"] = nextWp;
-      pushSummary.push(`+${trauma} ${game.i18n.localize("EGREGORA.WillpowerShort")}`);
+      pushSummary.push(`+${willpowerGain} ${game.i18n.localize("EGREGORA.WillpowerShort")}`);
     }
 
     if (Object.keys(updates).length) {

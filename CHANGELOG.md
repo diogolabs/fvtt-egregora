@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — Falhas Críticas Exclusivas ao Forçar Rolagem (1 Dano / +1 FV Fixo) (Foundry VTT v13 & v14)
+- **Falhas Críticas somente ao Forçar (Push):**
+  - `YearZeroRoll#isCriticalFailure` e o fluxo de conjuração agora só consideram falhas críticas quando a rolagem tiver sido forçada (`roll.pushed`), evitando o alerta de *Falha Crítica!* no chat e o SFX correspondente do Dice So Nice em rolagens normais/aceitas sem forçar.
+- **Custo fixo por falha crítica ao forçar:**
+  - Independentemente da quantidade de resultados `1` rolados nos dados base ao forçar um teste, o personagem sofre sempre **1 ponto de dano** em **Saúde** (atributos físicos: Força/Agilidade) ou **Sanidade** (atributos mentais: Inteligência/Empatia) e ganha sempre **+1 Ponto de Força de Vontade** (até o máximo da ficha).
+
 ## 0.4.0 — Absorção de Armadura no Chat + Desgaste e Reparo de Equipamentos (Foundry VTT v13 & v14)
 - **Fluxo interativo de Absorção de Armadura no chat (isolado por alvo):**
   - Ao aplicar dano de um ataque físico em um alvo que possua Armadura equipada (ou `armorRating` em PNJ / `armor` em Veículo), o sistema envia um card de **Dano Recebido — Absorção de Armadura** no chat.

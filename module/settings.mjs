@@ -57,6 +57,13 @@ export function registerSettings() {
     type: Boolean,
     default: false,
   });
+
+  game.settings.register(ID, "initialScenesSeeded", {
+    scope: "world",
+    config: false,
+    type: Boolean,
+    default: false,
+  });
 }
 
 export function registerStatusEffects() {

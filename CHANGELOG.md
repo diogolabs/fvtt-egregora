@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.2 — Fundos Oficiais de Login & Cenas Iniciais Automáticas (Foundry VTT v13 & v14)
+- **Fundos Oficiais do Sistema (`assets/backgrounds/`):**
+  - Adicionadas as três artes oficiais otimizadas (`fundo-001.jpg`, `fundo-002.jpg` e `fundo-003.jpg`) em `systems/fvtt-egregora/assets/backgrounds/`.
+  - Configurado `background` e `media` (`type: "setup"`) no `system.json` apontando para `fundo-001.jpg`, definindo automaticamente o fundo oficial na tela de login (`/join`) e no Setup ao criar novos mundos com Egrégora.
+- **Cenas Iniciais Automáticas em Novos Mundos (`seedInitialWorldScenes`):**
+  - Na primeira entrada do Narrador em um mundo novo sem cenas (`game.scenes.size === 0`), o sistema cria automaticamente duas cenas sem grade e sem névoa de guerra:
+    - **Egrégora — O Mundo Oculto** (ativa por padrão, usando `fundo-001.jpg`), substituindo o canvas vazio inicial do Foundry.
+    - **Campo de Conflito** (na barra de navegação, usando `assets/scenes/mapa-combate-001.jpg` otimizado), pronto para posicionar tokens nas zonas de alcance (*Distante, Longo, Médio, Curto, Corpo a Corpo*).
+
 ## 0.4.1 — Falhas Críticas Exclusivas ao Forçar Rolagem (1 Dano / +1 FV Fixo) (Foundry VTT v13 & v14)
 - **Falhas Críticas somente ao Forçar (Push):**
   - `YearZeroRoll#isCriticalFailure` e o fluxo de conjuração agora só consideram falhas críticas quando a rolagem tiver sido forçada (`roll.pushed`), evitando o alerta de *Falha Crítica!* no chat e o SFX correspondente do Dice So Nice em rolagens normais/aceitas sem forçar.

@@ -632,6 +632,10 @@
         "v61": { "name": "Motor Desativado", "effect": "O veículo não pode mais se mover (aeronaves podem tentar pouso controlado)." },
         "v64": { "name": "Explosão", "effect": "O veículo explode: todos no interior sofrem Explosão de Poder 9 e a máquina é irrecuperável." }
       }
+    },
+    "Scenes": {
+      "LandingName": "Egrégora — O Mundo Oculto",
+      "CombatMapName": "Campo de Conflito"
     }
   }
 }

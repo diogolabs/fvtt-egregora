@@ -186,7 +186,7 @@ Hooks.once("init", () => {
 
 Hooks.once("diceSoNiceReady", registerDice3D);
 
-Hooks.once("ready", () => {
+Hooks.once("ready", async () => {
   registerCombatSocket();
   registerRollSocket();
   Hooks.on("renderChatMessageHTML", (message, html) => {
@@ -198,7 +198,73 @@ Hooks.once("ready", () => {
       return false;
     }
   });
+  await seedInitialWorldScenes();
 });
+
+async function seedInitialWorldScenes() {
+  if (!game.user?.isGM) return;
+  const ID = EGREGORA_CONFIG.ID;
+  if (game.settings.get(ID, "initialScenesSeeded")) return;
+
+  try {
+    if (game.scenes.size === 0) {
+      const gridless = CONST.GRID_TYPES?.GRIDLESS ?? 0;
+      const scenes = await Scene.createDocuments([
+        {
+          name: game.i18n.localize("EGREGORA.Scenes.LandingName"),
+          active: true,
+          navigation: true,
+          navOrder: 0,
+          background: {
+            src: `systems/${ID}/assets/backgrounds/fundo-001.jpg`,
+          },
+          width: 1672,
+          height: 941,
+          padding: 0,
+          backgroundColor: "#0d0808",
+          grid: {
+            type: gridless,
+            size: 100,
+            distance: 1,
+            units: "m",
+          },
+          tokenVision: false,
+          fog: { exploration: false },
+          flags: { [ID]: { defaultScene: "landing" } },
+        },
+        {
+          name: game.i18n.localize("EGREGORA.Scenes.CombatMapName"),
+          active: false,
+          navigation: true,
+          navOrder: 1,
+          background: {
+            src: `systems/${ID}/assets/scenes/mapa-combate-001.jpg`,
+          },
+          width: 2400,
+          height: 1697,
+          padding: 0.05,
+          backgroundColor: "#0d0808",
+          grid: {
+            type: gridless,
+            size: 100,
+            distance: 1,
+            units: "m",
+          },
+          tokenVision: false,
+          fog: { exploration: false },
+          flags: { [ID]: { defaultScene: "combatMap" } },
+        },
+      ]);
+      const landing = scenes?.[0];
+      if (landing && !landing.active) {
+        await landing.activate();
+      }
+    }
+    await game.settings.set(ID, "initialScenesSeeded", true);
+  } catch (err) {
+    console.warn("fvtt-egregora | Failed to seed initial world scenes:", err);
+  }
+}
 
 async function createItemMacro(data, slot) {
   const item = await Item.fromDropData(data);

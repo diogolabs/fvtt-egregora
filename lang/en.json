@@ -632,6 +632,10 @@
         "v61": { "name": "Engine Disabled", "effect": "Vehicle cannot move (aircraft may attempt controlled landing)." },
         "v64": { "name": "Explosion", "effect": "Vehicle explodes: everyone inside suffers Power 9 Explosion and the vehicle is destroyed." }
       }
+    },
+    "Scenes": {
+      "LandingName": "Egrégora — The Hidden World",
+      "CombatMapName": "Conflict Board"
     }
   }
 }

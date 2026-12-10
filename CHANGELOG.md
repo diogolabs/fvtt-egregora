@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3 — Correção das Imagens de Cenas Iniciais no Foundry v14 + Glifo de Egrégora no Ícone de Pausa (Foundry VTT v13 & v14)
+- **Correção do fundo das cenas iniciais no Foundry v14 (`scene.levels`):**
+  - `ensureSceneBackground()` agora detecta documentos `Level` embutidos no Foundry v14 (`scene.levels`) e atualiza `defaultLevel.background.src` (mantendo compatibilidade direta com `scene.background.src` no v13), além de gerar o thumbnail e ativar a cena inicial somente após a imagem estar configurada.
+  - Mundos já criados na `v0.4.2` cujas cenas padrão ficaram sem imagem são reparados automaticamente ao abrir o mundo.
+- **Ícone de Jogo Pausado com o Glifo de Egrégora:**
+  - Substituído o ícone padrão do indicador `#pause` pelo glifo oficial carmesim (`assets/glyph.png`) via hook `renderGamePause` + CSS com brilho suave (`drop-shadow`), compatível com Foundry v13 e v14.
+
 ## 0.4.2 — Fundos Oficiais de Login & Cenas Iniciais Automáticas (Foundry VTT v13 & v14)
 - **Fundos Oficiais do Sistema (`assets/backgrounds/`):**
   - Adicionadas as três artes oficiais otimizadas (`fundo-001.jpg`, `fundo-002.jpg` e `fundo-003.jpg`) em `systems/fvtt-egregora/assets/backgrounds/`.

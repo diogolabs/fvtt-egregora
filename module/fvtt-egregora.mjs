@@ -198,13 +198,82 @@ Hooks.once("ready", async () => {
       return false;
     }
   });
+  Hooks.on("renderGamePause", (_app, html) => {
+    applyPauseGlyph(html);
+  });
+  applyPauseGlyph(document.getElementById("pause"));
   await seedInitialWorldScenes();
 });
+
+function applyPauseGlyph(root) {
+  const el = root instanceof HTMLElement ? root : root?.[0];
+  const img = el?.querySelector?.("img");
+  if (!img) return;
+  const glyphSrc = `systems/${EGREGORA_CONFIG.ID}/assets/glyph.png`;
+  if (!img.getAttribute("src")?.endsWith("assets/glyph.png")) {
+    img.src = glyphSrc;
+  }
+}
+
+async function ensureSceneBackground(scene, src, bgColor = "#0d0808") {
+  if (!scene || !src) return false;
+  let updated = false;
+
+  // Foundry v14: Scene backgrounds live on embedded Level documents (scene.levels)
+  if (scene.levels?.size > 0) {
+    const defaultLevel = (scene.initialLevel && scene.levels.get(scene.initialLevel))
+      ?? scene.levels.contents?.[0];
+    if (defaultLevel && !defaultLevel.background?.src) {
+      await defaultLevel.update({
+        background: { src },
+        backgroundColor: bgColor,
+      });
+      updated = true;
+    }
+  } else if (!scene.background?.src) {
+    // Foundry v13: Scene background lives directly on scene.background.src
+    await scene.update({
+      background: { src },
+      backgroundColor: bgColor,
+    });
+    updated = true;
+  }
+
+  if (updated) {
+    try {
+      const thumbData = await scene.createThumbnail?.();
+      if (thumbData?.thumb) {
+        await scene.update({ thumb: thumbData.thumb });
+      }
+    } catch {
+      // ignore thumbnail generation fallback errors
+    }
+  }
+  return updated;
+}
 
 async function seedInitialWorldScenes() {
   if (!game.user?.isGM) return;
   const ID = EGREGORA_CONFIG.ID;
-  if (game.settings.get(ID, "initialScenesSeeded")) return;
+  const defaultSceneSrc = {
+    landing: `systems/${ID}/assets/backgrounds/fundo-001.jpg`,
+    combatMap: `systems/${ID}/assets/scenes/mapa-combate-001.jpg`,
+  };
+
+  if (game.settings.get(ID, "initialScenesSeeded")) {
+    // Auto-repair default scenes created in v0.4.2 on Foundry v14 where Level background.src was empty
+    for (const scene of game.scenes) {
+      const kind = scene.flags?.[ID]?.defaultScene;
+      if (kind && defaultSceneSrc[kind]) {
+        try {
+          await ensureSceneBackground(scene, defaultSceneSrc[kind]);
+        } catch (err) {
+          console.warn("fvtt-egregora | Failed to repair default scene background:", err);
+        }
+      }
+    }
+    return;
+  }
 
   try {
     if (game.scenes.size === 0) {
@@ -212,11 +281,11 @@ async function seedInitialWorldScenes() {
       const scenes = await Scene.createDocuments([
         {
           name: game.i18n.localize("EGREGORA.Scenes.LandingName"),
-          active: true,
+          active: false,
           navigation: true,
           navOrder: 0,
           background: {
-            src: `systems/${ID}/assets/backgrounds/fundo-001.jpg`,
+            src: defaultSceneSrc.landing,
           },
           width: 1672,
           height: 941,
@@ -238,7 +307,7 @@ async function seedInitialWorldScenes() {
           navigation: true,
           navOrder: 1,
           background: {
-            src: `systems/${ID}/assets/scenes/mapa-combate-001.jpg`,
+            src: defaultSceneSrc.combatMap,
           },
           width: 2400,
           height: 1697,
@@ -255,7 +324,10 @@ async function seedInitialWorldScenes() {
           flags: { [ID]: { defaultScene: "combatMap" } },
         },
       ]);
-      const landing = scenes?.[0];
+
+      const [landing, combatMap] = scenes ?? [];
+      if (landing) await ensureSceneBackground(landing, defaultSceneSrc.landing);
+      if (combatMap) await ensureSceneBackground(combatMap, defaultSceneSrc.combatMap);
       if (landing && !landing.active) {
         await landing.activate();
       }

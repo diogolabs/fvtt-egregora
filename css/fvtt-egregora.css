@@ -2154,3 +2154,9 @@ button.eg-btn.eg-btn-crimson:hover,
   opacity: 0.8;
   margin: 0;
 }
+
+/* ---------- Ícone de Jogo Pausado (Glifo de Egrégora — v13 & v14) ---------- */
+#pause img {
+  content: url("../assets/glyph.png");
+  filter: drop-shadow(0 0 12px rgba(180, 20, 20, 0.75));
+}
